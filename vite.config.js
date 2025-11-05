@@ -8,12 +8,21 @@ export default defineConfig({
   plugins: [
     react({}),
     federation({
-      name: "mfe-app",
+      name: "mfe_app",
       filename: "remoteEntry.js",
       exposes: {
-        "./MyComponent": "./src/components/MyRemoteComponent.jsx",
+        "./MyRemoteComponent": "./src/components/MyRemoteComponent",
       },
-      shared: ["react", "react-dom"], // Shared core dependencies
+      shared: {
+        "react": {
+          eager: true,
+          singleton: true,
+        },
+        "react-dom": {
+          eager: true, 
+          singleton: true
+        }
+      }, // Shared core dependencies
     }),
   ],
   // Required setting for Module Federation to use modern ES modules
@@ -23,4 +32,9 @@ export default defineConfig({
     minify: false,
     cssCodeSplit: false,
   },
+  preview: {
+    port: 5001,
+    strictPort: true,
+    cors: true
+  }
 });
