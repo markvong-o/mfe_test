@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MF Remote Test</title>
+</head>
+<body>
+    <h1>Remote App Test Console</h1>
+
+    <script src="http://localhost:8080/assets/remoteEntry.js"></script> 
+
+    <script>
+        // Use a setTimeout to ensure the script has fully executed (for safety)
+        setTimeout(async () => {
+            const scope = 'ReactRemote'; // MUST MATCH THE NAME IN YOUR VITE CONFIG
+
+            console.log(`Checking for global scope: window.${scope}...`);
+
+            // --- STEP 1: Check for the container object ---
+            const container = window[scope]; 
+
+            if (!container) {
+                console.error(`❌ FAILURE: The container object window.${scope} is NOT available.`);
+                return;
+            }
+
+            console.log(`✅ SUCCESS: Found container object:`, container);
+            
+            // --- STEP 2: Initialize the container ---
+            try {
+                // The init method is crucial for sharing dependencies
+                await container.init(__webpack_share_scopes__.default);
+                console.log(`✅ SUCCESS: Container initialized.`);
+
+                // --- STEP 3 (Optional but recommended): Load an exposed module ---
+                const moduleName = './MyRemoteComponent'; // Replace with a module name you expose
+
+                if (container.get) {
+                    const factory = await container.get(moduleName);
+                    console.log(`✅ SUCCESS: Factory function retrieved for ${moduleName}.`, factory);
+
+                    const Module = factory();
+                    console.log(`✅ SUCCESS: Module loaded. Exports:`, Module);
+                }
+                
+            } catch (error) {
+                console.error("❌ ERROR during container initialization or module retrieval:", error);
+            }
+
+        }, 100); // Wait 100ms
+    </script>
+</body>
+</html>
